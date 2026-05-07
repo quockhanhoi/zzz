@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bot Hosting — Qzit Platform</title>
+<link rel="stylesheet" href="/css/nx.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="nx-body">
+
+<div class="nx-topbar">
+  <a class="nx-logo" href="/">Qzit<span>API</span></a>
+  <nav class="nx-nav">
+    <a class="nx-navlink" href="/">Bio</a>
+    <a class="nx-navlink" href="/pages/api.html">API Docs</a>
+    <a class="nx-navlink active" href="/pages/bothosting.html">Bot Hosting</a>
+    <a class="nx-navlink" href="/pages/quests.html">Auto Quests</a>
+    <span class="nx-navlink" data-loggedin style="display:none" onclick="location.href='/pages/profile.html'">Tài khoản</span>
+    <span class="nx-navlink" data-admin style="display:none;color:var(--pink)" onclick="location.href='/pages/admin.html'">⚡ Admin</span>
+  </nav>
+  <span class="nx-user-pill" id="nx-user-pill"></span>
+  <span class="nx-navlink" data-loggedout onclick="location.href='/pages/auth.html'">Đăng nhập</span>
+  <span class="nx-navlink" data-loggedin style="display:none" onclick="doLogout()">Thoát</span>
+</div>
+
+<div class="nx-wrap">
+  <div class="nx-page-hd">
+    <h1>🤖 Bot Hosting — NX</h1>
+    <p>Quản lý tài khoản bot-hosting.net · Lưu nhiều token · Claim xu tự động</p>
+  </div>
+
+  <div class="nx-tabs" id="bh-tabs">
+    <button class="nx-tab active" onclick="bhTab('tokens')">💾 Tokens (<span id="bh-tok-cnt">0</span>)</button>
+    <button class="nx-tab" onclick="bhTab('info')">📊 Thông tin</button>
+    <button class="nx-tab" onclick="bhTab('claim')">⚡ Claim Xu</button>
+  </div>
+
+  <!-- TOKENS -->
+  <div id="bh-t-tokens">
+    <div class="nx-card">
+      <div class="nx-card-hd">Tokens đã lưu <span id="bh-saved-cnt" class="badge bg">0</span></div>
+      <div id="bh-saved-list" class="tok-list"></div>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:10px">Nhấn vào token để chọn · Token lưu trong trình duyệt</p>
+      <div class="nx-div"></div>
+      <div class="nx-card-hd">Thêm Token Mới</div>
+      <div class="nx-field">
+        <label class="nx-label">Bearer Token</label>
+        <input class="nx-input mono-txt" id="bh-add-val" placeholder="Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        <p style="font-size:11px;color:var(--muted);margin-top:4px">Lấy từ: DevTools F12 → Application → Local Storage → <code>Token</code></p>
+      </div>
+      <div class="nx-field">
+        <label class="nx-label">Tên gợi nhớ (tuỳ chọn)</label>
+        <input class="nx-input" id="bh-add-name" placeholder="VD: acc chính, acc phụ 1...">
+      </div>
+      <button class="btn btn-green" onclick="bhAddToken()">+ Thêm Token</button>
+    </div>
+    <div class="nx-card" id="bh-sel-card" style="display:none;border-color:rgba(63,185,80,.35)">
+      <div class="nx-card-hd" style="color:var(--green)">✓ Token đang chọn</div>
+      <div id="bh-sel-show" class="mono-txt" style="font-size:12px;color:var(--green);word-break:break-all;margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-blue btn-sm" onclick="bhTab('info')">📊 Xem info</button>
+        <button class="btn btn-green btn-sm" onclick="bhTab('claim')">⚡ Claim xu</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyTxt(bhSelTok)">Copy token</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div id="bh-t-info" style="display:none">
+    <div class="nx-card">
+      <div class="nx-card-hd">Thông tin tài khoản</div>
+      <div class="nx-field">
+        <label class="nx-label">Token</label>
+        <div class="nx-copy-row">
+          <input class="nx-input mono-txt" id="bh-info-tok" placeholder="Bearer eyJhbGci..." style="font-size:12px">
+          <button class="btn btn-blue btn-sm" onclick="bhGetInfo()" id="bh-info-btn">Lấy info</button>
+        </div>
+      </div>
+    </div>
+    <div id="bh-info-result" style="display:none">
+      <div class="nx-igrid" id="bh-info-grid"></div>
+      <div class="nx-card" id="bh-srv-card" style="display:none">
+        <div class="nx-card-hd">Servers <span id="bh-srv-cnt" class="badge bb"></span></div>
+        <div id="bh-srv-list"></div>
+      </div>
+      <div class="nx-card" id="bh-tx-card" style="display:none">
+        <div class="nx-card-hd">Giao dịch gần đây</div>
+        <div id="bh-tx-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAIM -->
+  <div id="bh-t-claim" style="display:none">
+    <div class="nx-card">
+      <div class="nx-card-hd">Chọn Token để Claim</div>
+      <div id="bh-claim-tok-list" class="tok-list" style="max-height:180px"></div>
+      <div class="nx-field">
+        <label class="nx-label">Hoặc nhập thủ công</label>
+        <input class="nx-input mono-txt" id="bh-claim-manual" placeholder="Bearer eyJhbGci..." style="font-size:12px">
+      </div>
+    </div>
+    <div class="nx-card">
+      <div class="nx-card-hd">Chọn lần claim trong ngày</div>
+      <div class="nx-rounds">
+        <div class="nx-round active" id="bh-r1" onclick="bhSelRound(1)"><div class="rn">LẦN 1</div><div class="rr">+4<span>xu</span></div><div class="rl">Nhấn chọn</div></div>
+        <div class="nx-round" id="bh-r2" onclick="bhSelRound(2)"><div class="rn">LẦN 2</div><div class="rr">+5<span>xu</span></div><div class="rl">Nhấn chọn</div></div>
+        <div class="nx-round" id="bh-r3" onclick="bhSelRound(3)"><div class="rn">LẦN 3</div><div class="rr">+1<span>xu</span></div><div class="rl">Nhấn chọn</div></div>
+      </div>
+    </div>
+    <div class="nx-card">
+      <div class="nx-card-hd">Cấu hình Captcha</div>
+      <div class="nx-row2">
+        <div class="nx-field" style="margin:0"><label class="nx-label">Provider</label>
+          <select class="nx-select" id="bh-provider"><option value="yescaptcha">YesCaptcha</option><option value="2captcha">2Captcha</option></select>
+        </div>
+        <div class="nx-field" style="margin:0"><label class="nx-label">Captcha API Key</label>
+          <input class="nx-input" id="bh-cap-key" placeholder="API key captcha...">
+        </div>
+      </div>
+      <div class="nx-field" style="margin-top:8px">
+        <label class="nx-label">Hoặc tự giải hCaptcha (dán token vào đây)</label>
+        <input class="nx-input" id="bh-hcap" placeholder="Token hCaptcha đã giải thủ công...">
+      </div>
+      <div style="background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.2);border-radius:7px;padding:9px 12px;font-size:11px;color:var(--blue);margin-bottom:12px">
+        siteKey: <code>21335a07-5b97-4a79-b1e9-b197dc35017a</code> · pageURL: <code>https://bot-hosting.net/panel/earn</code>
+      </div>
+      <button class="btn btn-green btn-full btn-lg" id="bh-claim-btn" onclick="bhDoClaim()">⚡ Claim xu ngay</button>
+    </div>
+    <div class="nx-card" id="bh-claim-result" style="display:none">
+      <div class="nx-card-hd">Kết quả</div>
+      <div class="nx-prog"><div class="nx-prog-fill" id="bh-prog" style="width:0%"></div></div>
+      <div class="nx-log" id="bh-log">Đang chờ...</div>
+      <div id="bh-summary" style="display:none;margin-top:10px;padding:10px 12px;background:rgba(63,185,80,.07);border:1px solid rgba(63,185,80,.25);border-radius:8px;font-size:13px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="nx-toasts" id="nx-toasts"></div>
+<script src="/js/core.js"></script>
+<script>
+const BH_KEY = 'qzit_bh_tokens';
+let bhSelTok = null, bhRound = 1;
+
+function bhLoad() { return LS.get(BH_KEY) || []; }
+function bhSave(a) { LS.set(BH_KEY, a); }
+
+function bhRender() {
+  const tokens = bhLoad();
+  document.getElementById('bh-tok-cnt').textContent = tokens.length;
+  document.getElementById('bh-saved-cnt').textContent = tokens.length;
+  const sl = document.getElementById('bh-saved-list');
+  sl.innerHTML = tokens.length ? tokens.map((t,i) => `
+    <div class="tok-item ${bhSelTok===t.value?'sel':''}" onclick="bhSelect('${t.value}')">
+      <div class="ti-chk">${bhSelTok===t.value?'✓':''}</div>
+      <div class="ti-n">#${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div class="ti-mask">${maskTok(t.value)}</div>
+        ${t.name?`<div class="ti-sub">${t.name}</div>`:''}
+      </div>
+      ${t.coins!=null?`<div class="ti-coin">${t.coins}xu</div>`:''}
+      <button class="ti-del" onclick="bhDel(event,'${t.value}')">✕</button>
+    </div>`).join('')
+  : '<div style="color:var(--muted);font-size:12px;padding:8px 0">Chưa có token</div>';
+
+  const cl = document.getElementById('bh-claim-tok-list');
+  if (cl) cl.innerHTML = tokens.length ? tokens.map((t,i) => `
+    <div class="tok-item ${bhSelTok===t.value?'sel':''}" onclick="bhSelClaim('${t.value}')">
+      <div class="ti-chk">${bhSelTok===t.value?'✓':''}</div>
+      <div class="ti-n">#${i+1}</div>
+      <div style="flex:1;min-width:0"><div class="ti-mask">${maskTok(t.value)}</div>${t.name?`<div class="ti-sub">${t.name}</div>`:''}</div>
+      ${t.coins!=null?`<div class="ti-coin">${t.coins}xu</div>`:''}
+    </div>`).join('')
+  : '<div style="color:var(--muted);font-size:12px;padding:8px 0">Chưa có token. Thêm ở tab Tokens.</div>';
+
+  const sc = document.getElementById('bh-sel-card');
+  if (bhSelTok) {
+    const t = tokens.find(x=>x.value===bhSelTok);
+    document.getElementById('bh-sel-show').textContent = maskTok(bhSelTok)+(t?.name?` (${t.name})`:'');
+    sc.style.display='';
+  } else sc.style.display='none';
+  const inf = document.getElementById('bh-info-tok');
+  if (inf && bhSelTok && !inf.value) inf.value = bhSelTok;
+}
+
+function bhSelect(val) { bhSelTok=val; document.getElementById('bh-info-tok').value=val; bhRender(); toast('Đã chọn token','ok'); }
+function bhSelClaim(val) { bhSelTok=val; bhRender(); }
+
+function bhAddToken() {
+  const val=document.getElementById('bh-add-val').value.trim(), name=document.getElementById('bh-add-name').value.trim();
+  if (!val) { toast('Nhập token trước','warn'); return; }
+  const tokens=bhLoad();
+  if (tokens.find(t=>t.value===val)) { toast('Token đã tồn tại','warn'); return; }
+  tokens.push({value:val,name,coins:null,addedAt:new Date().toISOString()});
+  bhSave(tokens); document.getElementById('bh-add-val').value=''; document.getElementById('bh-add-name').value='';
+  bhRender(); toast('Đã thêm token','ok');
+}
+function bhDel(e,val) { e.stopPropagation(); bhSave(bhLoad().filter(t=>t.value!==val)); if(bhSelTok===val)bhSelTok=null; bhRender(); toast('Đã xoá','inf'); }
+
+function bhTab(tab) {
+  ['tokens','info','claim'].forEach((t,i) => {
+    document.getElementById(`bh-t-${t}`).style.display=t===tab?'':'none';
+    document.querySelectorAll('#bh-tabs .nx-tab')[i]?.classList.toggle('active',t===tab);
+  });
+  if(tab==='claim') bhRender();
+}
+
+function bhSelRound(r) { bhRound=r; [1,2,3].forEach(n=>document.getElementById(`bh-r${n}`)?.classList.toggle('active',n===r)); }
+
+async function bhGetInfo() {
+  const token=document.getElementById('bh-info-tok').value.trim()||bhSelTok;
+  if (!token) { toast('Chọn hoặc nhập token','warn'); return; }
+  const btn=document.getElementById('bh-info-btn');
+  btn.disabled=true; btn.textContent='⏳...';
+  try {
+    const d=await fetch(`/api/bh/info?token=${encodeURIComponent(token)}`).then(r=>r.json());
+    if (!d.status) { toast(d.message||'Lỗi token','err'); return; }
+    const tokens=bhLoad(); const t=tokens.find(x=>x.value===token);
+    if(t){t.coins=d.account.coins;bhSave(tokens);bhRender();}
+    const a=d.account,fc=d.freeCoins;
+    document.getElementById('bh-info-grid').innerHTML=`
+      <div class="nx-iitem"><div class="nx-il">Xu</div><div class="nx-iv coins">${a.coins??'—'}</div></div>
+      <div class="nx-iitem"><div class="nx-il">Username</div><div class="nx-iv" style="font-size:14px">${a.username||'—'}</div></div>
+      <div class="nx-iitem"><div class="nx-il">Plan</div><div class="nx-iv" style="font-size:13px">${a.plan||'—'}</div></div>
+      <div class="nx-iitem"><div class="nx-il">Free Coins</div>
+        <div class="nx-iv" style="font-size:12px;color:${fc.claimable?'var(--green)':'var(--red)'}">
+          ${fc.claimable?'✓ Claim được':`✗ Cooldown${fc.cooldownSec?' '+Math.round(fc.cooldownSec/60)+'p':''}`}
+        </div>
+      </div>`;
+    document.getElementById('bh-info-result').style.display='';
+    if(d.servers?.list?.length){
+      document.getElementById('bh-srv-cnt').textContent=d.servers.count;
+      document.getElementById('bh-srv-list').innerHTML=d.servers.list.map(s=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:var(--surf2);border:1px solid var(--bdr);border-radius:7px;margin-bottom:6px">
+          <div><div style="font-size:13px;font-weight:600">${s.name||'—'}</div><div style="font-size:11px;color:var(--muted)">${s.plan||''}</div></div>
+          <span class="badge ${s.status==='running'?'bg':'bb'}">${s.status||'—'}</span>
+        </div>`).join('');
+      document.getElementById('bh-srv-card').style.display='';
+    }
+    if(d.transactions?.length){
+      document.getElementById('bh-tx-list').innerHTML=d.transactions.map(t=>`
+        <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px">
+          <span style="color:var(--muted)">${t.text}</span>
+          <span class="mono-txt" style="color:${t.amount>0?'var(--green)':'var(--red)'}">${t.amount>0?'+':''}${t.amount}xu</span>
+        </div>`).join('');
+      document.getElementById('bh-tx-card').style.display='';
+    }
+    toast('Tải thành công','ok');
+  } catch(e){toast('Lỗi kết nối','err');}
+  btn.disabled=false; btn.textContent='Lấy info';
+}
+
+async function bhDoClaim() {
+  const token=bhSelTok||document.getElementById('bh-claim-manual').value.trim();
+  if(!token){toast('Chọn token trước','warn');return;}
+  const captchaKey=document.getElementById('bh-cap-key').value.trim();
+  const hcap=document.getElementById('bh-hcap').value.trim();
+  const provider=document.getElementById('bh-provider').value;
+  const rc=document.getElementById('bh-claim-result');
+  const logEl=document.getElementById('bh-log');
+  const fill=document.getElementById('bh-prog');
+  const sum=document.getElementById('bh-summary');
+  const btn=document.getElementById('bh-claim-btn');
+  rc.style.display=''; sum.style.display='none';
+  logEl.innerHTML='<span class="inf">⏳ Đang xử lý...</span>'; fill.style.width='5%';
+  btn.disabled=true;
+  try {
+    fill.style.width='20%';
+    const d=await fetch('/api/bh/claim',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token,round:bhRound,captchaKey:captchaKey||undefined,hcaptchaToken:hcap||undefined,provider})}).then(r=>r.json());
+    fill.style.width='100%';
+    let html=`<span class="${d.status?'ok':'err'}">${d.status?'✅':'❌'} ${d.message||''}</span>\n`;
+    if(d.captchaSource) html+=`<span class="inf">🤖 Captcha: ${d.captchaSource} (${((d.captchaTook||0)/1000).toFixed(1)}s)</span>\n`;
+    if(d.logs?.length) d.logs.forEach(l=>{html+=`<span class="${l.ok?'ok':'warn'}">  ${l.ok?'✓':'✗'} Bước ${l.step}: ${l.ok?`+1xu → ${l.balance}xu`:l.msg}</span>\n`;});
+    if(d.cooldownMs!=null) html+=`<span class="warn">⏳ Cooldown: ${Math.round(d.cooldownMs/60000)}p</span>\n`;
+    if(d.tookMs) html+=`<span class="dim">⏱ ${(d.tookMs/1000).toFixed(1)}s</span>`;
+    logEl.innerHTML=html;
+    if(d.status){
+      sum.style.display='';
+      sum.innerHTML=`<strong style="color:var(--green)">✅ Claim lần ${bhRound}/3 thành công!</strong><br>+${d.amount}xu · Số dư: <strong style="color:var(--green)">${d.balance}xu</strong> · ${d.username}`;
+    }
+    if(d.balance!=null){const tokens=bhLoad();const t=tokens.find(x=>x.value===token);if(t){t.coins=d.balance;bhSave(tokens);bhRender();}}
+    toast(d.status?`+${d.amount}xu thành công!`:'Claim thất bại',d.status?'ok':'err');
+  } catch(e){fill.style.width='100%';logEl.innerHTML=`<span class="err">❌ ${e.message}</span>`;toast('Lỗi kết nối','err');}
+  btn.disabled=false;
+}
+
+updateNav(); bhRender();
+</script>
+</body>
+</html>

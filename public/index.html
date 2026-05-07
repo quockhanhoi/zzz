@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bio - Kziyt | Qzit Platform</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:radial-gradient(circle at 20% 80%,rgba(120,119,198,.3) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(255,119,198,.3) 0%,transparent 50%),linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:#333;line-height:1.6;overflow-x:hidden;transition:background .5s,color .3s}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(2px 2px at 20px 30px,#eee,transparent),radial-gradient(2px 2px at 40px 70px,rgba(120,119,198,.8),transparent),radial-gradient(1px 1px at 90px 40px,#4facfe,transparent);background-repeat:repeat;background-size:200px 200px;animation:bgFloat 20s infinite linear;opacity:.03;z-index:-1;pointer-events:none}
+@keyframes bgFloat{from{transform:translateX(0) translateY(0)}50%{transform:translateX(-30px) translateY(-20px)}to{transform:translateX(0) translateY(0)}}
+body.dark{background:linear-gradient(135deg,#0a1929 0%,#1a237e 100%);color:#64b5f6}
+body.dark section{background:linear-gradient(135deg,#1e3a5f 0%,#263238 100%);color:#e3f2fd}
+body.dark section h2{color:#64b5f6}
+body.dark section p,body.dark section ul{color:#b3d9ff}
+body.dark .skills ul li{background:#2c3e50;color:#64b5f6}
+body.dark .skills ul li:hover{background:#1976d2;color:#fff}
+body.dark .hobbies ul li{background:#2c3e50;color:#64b5f6}
+body.dark .hobbies ul li:hover{background:#1976d2}
+body.dark .achievements ul li{background:#2c3e50;color:#64b5f6}
+body.dark .achievements ul li:hover{background:#1976d2}
+body.dark header h1{color:#64b5f6}
+body.dark header p{color:#90caf9}
+body.dark .subtitle{color:#90caf9!important}
+.clock{position:fixed;top:20px;left:20px;z-index:10000;min-width:175px;padding:11px 18px;border-radius:28px;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);color:#1a1a2e;font-weight:700;font-size:clamp(.8rem,2vw,.95rem);box-shadow:0 8px 32px rgba(0,0,0,.1);border:1px solid rgba(255,255,255,.5);display:flex;align-items:center;gap:8px;transition:all .4s}
+.clock:hover{transform:scale(1.1) rotate(3deg);box-shadow:0 0 40px rgba(102,126,234,.7)}
+.clock i{font-size:1.3em}
+.theme-btn{position:fixed;top:78px;right:20px;z-index:10000;cursor:pointer;background:rgba(0,123,255,.9);width:48px;height:48px;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 4px 15px rgba(0,123,255,.4);transition:all .3s}
+.theme-btn i{color:#fff;font-size:1.2em;transition:transform .3s}
+.theme-btn:hover{transform:scale(1.1)}
+.theme-btn:hover i{transform:rotate(20deg)}
+.menu-btn{position:fixed;top:20px;right:20px;z-index:10000;cursor:pointer;background:rgba(0,123,255,.9);width:48px;height:48px;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;box-shadow:0 4px 15px rgba(0,123,255,.4);transition:all .3s}
+.menu-btn:hover{transform:scale(1.1)}
+.menu-btn span{width:24px;height:3px;background:#fff;border-radius:2px;transition:all .3s}
+.menu-btn.open span:nth-child(1){transform:rotate(45deg) translate(6px,6px)}
+.menu-btn.open span:nth-child(2){opacity:0}
+.menu-btn.open span:nth-child(3){transform:rotate(-45deg) translate(6px,-6px)}
+.nav-menu{position:fixed;top:0;right:-100%;width:290px;height:100vh;background:linear-gradient(135deg,rgba(0,123,255,.97),rgba(0,198,255,.97));backdrop-filter:blur(10px);z-index:9999;transition:right .4s;overflow-y:auto;box-shadow:-5px 0 20px rgba(0,0,0,.3)}
+.nav-menu.open{right:0}
+.nav-inner{padding:68px 20px 30px}
+.nav-menu ul{list-style:none;padding:0;margin:0}
+.nav-menu ul li{margin:8px 0}
+.nav-menu ul li a,.nav-menu ul li span{color:#fff;text-decoration:none;font-size:1em;font-weight:600;display:flex;align-items:center;gap:12px;padding:9px 13px;border-radius:10px;transition:all .3s;cursor:pointer}
+.nav-menu ul li a:hover,.nav-menu ul li span:hover{background:rgba(255,255,255,.2);transform:translateX(5px)}
+.nav-menu ul li a i,.nav-menu ul li span i{font-size:1.1em;width:20px;text-align:center}
+.nav-div{height:1px;background:rgba(255,255,255,.25);margin:12px 0}
+.nav-sect{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6);padding:0 13px;margin:6px 0 2px}
+.nav-pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:9px 13px;margin-bottom:10px;font-size:12px;font-weight:700;color:#fff}
+.nav-pill .np-id{font-size:10px;color:rgba(255,255,255,.7);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.nav-pill .np-role{display:inline-block;background:rgba(255,255,255,.2);border-radius:8px;padding:1px 7px;font-size:10px;margin-top:3px}
+#loading{position:fixed;inset:0;background:#000;display:flex;justify-content:center;align-items:center;z-index:999999;transition:opacity .9s;cursor:pointer}
+#loading-vid{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:1}
+.loading-txt{position:fixed;bottom:38px;left:50%;transform:translateX(-50%);color:#fff;font-size:clamp(15px,4vw,21px);font-weight:700;text-align:center;text-shadow:2px 2px 8px #000;z-index:3;padding:9px 18px;background:rgba(0,0,0,.5);border-radius:24px;backdrop-filter:blur(10px);animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+#music-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:9998;animation:ovIn .5s}
+#music-pp{background:rgba(255,255,255,.2);backdrop-filter:blur(12px);padding:24px 28px;border-radius:20px;box-shadow:0 10px 35px rgba(0,0,0,.25);text-align:center;color:#fff;width:90%;max-width:370px;animation:ppIn .5s;border:1px solid rgba(255,255,255,.35)}
+#music-pp p{font-size:1.15em;margin-bottom:18px;line-height:1.4}
+#music-pp button{width:100%;padding:11px 0;margin:7px 0;border:none;border-radius:13px;font-size:1.05em;cursor:pointer;transition:.25s}
+#yes-music{background:linear-gradient(135deg,#007bff,#00c6ff);color:#fff}
+#yes-music:hover{transform:translateY(-3px) scale(1.03)}
+#no-music{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.4);color:#fff}
+#no-music:hover{background:rgba(255,255,255,.4)}
+#music-gif{width:120px;height:120px;object-fit:cover;border-radius:14px;margin:0 auto 16px;display:block;animation:gifFloat 3s ease-in-out infinite}
+@keyframes ppIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes ppOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+@keyframes ovOut{from{opacity:1}to{opacity:0}}
+@keyframes gifFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9997}
+.flake{position:absolute;top:-50px;color:#00c6ff;user-select:none;opacity:.8;animation:fall linear}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(360deg);opacity:0}}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+header{text-align:center;padding:50px 0;animation:fadeIn 2s}
+header h1{font-size:3em;margin-bottom:10px;color:#007bff}
+header p{font-size:1.2em;color:#0056b3}
+.profile-img{width:150px;height:150px;border-radius:50%;border:5px solid #007bff;margin:20px auto;display:block;box-shadow:0 8px 16px rgba(0,123,255,.2);object-fit:cover;animation:bounceIn 1.5s}
+section{margin:50px 0;padding:40px;background:linear-gradient(135deg,#f8f9fa 0%,#e3f2fd 100%);border-radius:15px;box-shadow:0 10px 30px rgba(0,123,255,.15);animation:slideUp 2s}
+section h2{font-size:2.2em;margin-bottom:10px;color:#007bff;display:flex;align-items:center;justify-content:center}
+section h2 i{margin-right:10px;color:#0056b3}
+section .subtitle{font-size:1em;color:#666;text-align:center;margin-bottom:20px;font-style:italic}
+section p,section ul{font-size:1.1em;color:#333;max-width:800px;margin:0 auto}
+section ul{list-style:none;padding:0}
+section ul li{margin-bottom:10px;display:flex;align-items:center}
+section ul li i{margin-right:10px;color:#007bff}
+.typed-text{font-size:1.1em;color:#333;border-right:2px solid #007bff;white-space:pre-wrap;overflow:hidden}
+.skills ul{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+.skills ul li{background:#e9ecef;padding:10px 20px;border-radius:20px;transition:transform .3s,background .3s}
+.skills ul li:hover{transform:scale(1.1);background:#007bff;color:#fff}
+.hobbies ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.hobbies ul li{text-align:center;padding:20px;background:#e9ecef;border-radius:10px;transition:background .3s,transform .3s}
+.hobbies ul li:hover{background:#007bff;color:#fff;transform:translateY(-5px)}
+.achievements ul{display:flex;flex-direction:column;align-items:center;gap:10px}
+.achievements ul li{background:#e9ecef;padding:15px 30px;border-radius:10px;transition:background .3s,transform .3s}
+.achievements ul li:hover{background:#007bff;color:#fff;transform:scale(1.05)}
+.social-links h2{margin-bottom:30px}
+.social-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:25px}
+.social-buttons a{display:inline-flex;align-items:center;padding:15px 30px;background:#007bff;color:#fff;text-decoration:none;border-radius:25px;font-size:1.1em;transition:all .3s;min-width:150px;justify-content:center}
+.social-buttons a i{margin-right:10px}
+.social-buttons a:hover{background:#0056b3;transform:translateY(-5px);box-shadow:0 10px 20px rgba(0,123,255,.3)}
+.qr-section{margin-top:30px;text-align:center}
+.qr-section p{margin-bottom:15px;font-style:italic;color:#666}
+.qr-code{width:250px;height:250px;border-radius:15px;box-shadow:0 8px 25px rgba(0,123,255,.3);display:block;margin:0 auto;transition:transform .3s}
+.qr-code:hover{transform:scale(1.08)}
+.name-wrap{display:inline-flex;align-items:center;gap:8px}
+.verify-gif{width:32px;height:32px;object-fit:contain;transform:translateY(3px)}
+.nx-bar{margin:40px 0;padding:22px;background:linear-gradient(135deg,#0d1117,#161b22);border-radius:14px;border:1px solid #21262d;text-align:center}
+.nx-bar h3{font-family:'JetBrains Mono',monospace;color:#3fb950;font-size:14px;margin-bottom:14px;letter-spacing:.5px}
+.nx-bar-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.nbl{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:7px;font-size:12px;font-weight:600;text-decoration:none;transition:all .2s;border:1px solid #21262d;background:#0d1117;color:#e6edf3}
+.nbl:hover{transform:translateY(-2px)}
+.nbl.api{border-color:rgba(88,166,255,.35);color:#58a6ff}.nbl.api:hover{background:rgba(88,166,255,.08)}
+.nbl.bh{border-color:rgba(63,185,80,.35);color:#3fb950}.nbl.bh:hover{background:rgba(63,185,80,.08)}
+.nbl.aq{border-color:rgba(210,153,34,.35);color:#d29922}.nbl.aq:hover{background:rgba(210,153,34,.08)}
+.nbl.auth{border-color:rgba(247,120,186,.35);color:#f778ba}.nbl.auth:hover{background:rgba(247,120,186,.08)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}50%{transform:scale(1.05)}70%{transform:scale(.9)}100%{transform:scale(1);opacity:1}}
+@media(max-width:768px){header h1{font-size:2em}.social-buttons{flex-direction:column;align-items:center}}
+</style>
+</head>
+<body>
+<div class="clock"><i class="fas fa-clock"></i><span id="clock-txt"></span></div>
+<div class="theme-btn" id="theme-btn"><i class="fas fa-moon"></i></div>
+<div class="menu-btn" id="menu-btn"><span></span><span></span><span></span></div>
+<nav class="nav-menu" id="nav-menu">
+  <div class="nav-inner">
+    <div id="nav-pill-wrap"></div>
+    <ul>
+      <li><a href="/"><i class="fas fa-home"></i> Trang chủ</a></li>
+      <li><a href="qrlove.html"><i class="fas fa-qrcode"></i> QR Love</a></li>
+    </ul>
+    <div class="nav-div"></div>
+    <div class="nav-sect">NX Platform</div>
+    <ul>
+      <li><a href="/pages/api.html"><i class="fas fa-book-open"></i> API Docs</a></li>
+      <li><a href="/pages/bothosting.html"><i class="fas fa-robot"></i> Bot Hosting</a></li>
+      <li><a href="/pages/quests.html"><i class="fas fa-bolt"></i> Auto Quests</a></li>
+    </ul>
+    <div class="nav-div"></div>
+    <div class="nav-sect">Tài khoản</div>
+    <ul>
+      <li id="nav-li-login"><a href="/pages/auth.html"><i class="fas fa-sign-in-alt"></i> Đăng nhập</a></li>
+      <li id="nav-li-profile" style="display:none"><a href="/pages/profile.html"><i class="fas fa-user-circle"></i> Tài khoản</a></li>
+      <li id="nav-li-admin" style="display:none"><a href="/pages/admin.html"><i class="fas fa-crown"></i> Admin Panel</a></li>
+      <li id="nav-li-logout" style="display:none"><span onclick="bioLogout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</span></li>
+    </ul>
+  </div>
+</nav>
+<div id="loading">
+  <video id="loading-vid" autoplay muted loop playsinline>
+    <source src="https://files.catbox.moe/tsunb3.mp4" type="video/mp4">
+  </video>
+  <div class="loading-txt">nhấp vô màn hình để vô web</div>
+</div>
+<div id="music-ov">
+  <div id="music-pp">
+    <img id="music-gif" src="https://media3.giphy.com/media/v1.Y2lkPTZjMDliOTUyc251eGcyNHB1aGFqZ3duMThiMm9obDRicTR1MnM4azRyYmc1c3F0eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/tFSqMSMnzPRTAdvKyr/giphy.gif" alt="">
+    <p>Bạn có muốn nghe nhạc thư giãn không?</p>
+    <button id="yes-music">Có, bật nhạc</button>
+    <button id="no-music">Không, cảm ơn</button>
+  </div>
+</div>
+<div id="snow"></div>
+<div class="container">
+  <header>
+    <img src="https://sf-static.upanhlaylink.com/img/image_20260419d05269388b1a0fa0d7dc1dc087367ce2.jpg" class="profile-img" alt="Nguyễn Khánh">
+    <h1 class="name-wrap">Nguyễn Khánh <img class="verify-gif" src="https://media2.giphy.com/media/xmOMPI63SsyZyKz2Tx/giphy-preview.gif" alt="v"></h1>
+    <p>Chào mừng đến với trang cá nhân của tôi!</p>
+  </header>
+  <div class="nx-bar">
+    <h3>⚡ Qzit Platform — APIs and Tools</h3>
+    <div class="nx-bar-links">
+      <a class="nbl api" href="/pages/api.html"><i class="fas fa-book-open"></i> API Docs</a>
+      <a class="nbl bh" href="/pages/bothosting.html"><i class="fas fa-robot"></i> Bot Hosting</a>
+      <a class="nbl aq" href="/pages/quests.html"><i class="fas fa-bolt"></i> Auto Quests</a>
+      <a class="nbl auth" href="/pages/auth.html" id="bar-auth"><i class="fas fa-sign-in-alt"></i> Đăng nhập</a>
+    </div>
+  </div>
+  <section class="intro">
+    <h2><i class="fas fa-user"></i> Giới thiệu</h2>
+    <p class="subtitle">Hello.</p>
+    <p class="typed-text" id="typed-el">Xin chào! Tôi là zit. Trang web này là nơi tôi chia sẻ về bản thân và kết nối với mọi người. Hãy khám phá và liên hệ nếu bạn muốn biết thêm!</p>
+  </section>
+  <section class="skills">
+    <h2><i class="fas fa-star"></i> Kỹ năng</h2>
+    <p class="subtitle">Những kỹ năng tôi đã học và áp dụng.</p>
+    <ul>
+      <li><i class="fas fa-code"></i> HTML</li>
+      <li><i class="fas fa-palette"></i> CSS</li>
+      <li><i class="fab fa-python"></i> Python</li>
+      <li><i class="fab fa-js"></i> JavaScript</li>
+    </ul>
+  </section>
+  <section class="hobbies">
+    <h2><i class="fas fa-heart"></i> Sở thích</h2>
+    <p class="subtitle">Những điều tôi yêu thích.</p>
+    <ul>
+      <li><i class="fas fa-music"></i> Nghe nhạc</li>
+      <li><i class="fas fa-code"></i> Sóc</li>
+    </ul>
+  </section>
+  <section class="achievements">
+    <h2><i class="fas fa-trophy"></i> Thành tựu</h2>
+    <p class="subtitle">Những thành công tôi đạt được.</p>
+    <ul>
+      <li><i class="fas fa-medal"></i> Đã tạo nhiều tool cho người dùng trải nghiệm</li>
+    </ul>
+  </section>
+  <section class="social-links">
+    <h2><i class="fas fa-share-alt"></i> Mạng xã hội</h2>
+    <p class="subtitle">liên hệ ad</p>
+    <div class="social-buttons">
+      <a href="https://www.facebook.com/61585717605032" target="_blank"><i class="fab fa-facebook"></i> Facebook</a>
+    </div>
+    <div class="qr-section">
+      <p>Update api</p>
+      <img src="https://sf-static.upanhlaylink.com/img/image_20260419451e570ecc365cbf30fe41aa21acb5ea.jpg" alt="QR" class="qr-code">
+    </div>
+  </section>
+</div>
+<script src="/js/core.js"></script>
+<script>
+const loadEl=document.getElementById('loading');
+loadEl.addEventListener('click',()=>{loadEl.style.opacity='0';setTimeout(()=>loadEl.remove(),900);});
+setTimeout(()=>{if(loadEl.parentNode){loadEl.style.opacity='0';setTimeout(()=>loadEl.remove(),900);}},12000);
+const musicOv=document.getElementById('music-ov'),musicPp=document.getElementById('music-pp');
+function closeMusic(){musicPp.style.animation='ppOut .5s forwards';musicOv.style.animation='ovOut .5s forwards';setTimeout(()=>musicOv.remove(),500);}
+document.getElementById('no-music').onclick=()=>closeMusic();
+const songs=['1.mp3','2.mp3','3.mp3','4.mp3','5.mp3','6.mp3','7.mp3','8.mp3','9.mp3','10.mp3','11.mp3','12.mp3'];
+let curSong=0;const aud=new Audio();
+document.getElementById('yes-music').onclick=()=>{closeMusic();curSong=Math.floor(Math.random()*songs.length);aud.src=songs[curSong];aud.play();aud.onended=()=>{curSong=(curSong+1)%songs.length;aud.src=songs[curSong];aud.play();};};
+const snowC=document.getElementById('snow');
+function mkFlake(){const s=document.createElement('div');s.className='flake';s.textContent='❄';s.style.left=Math.random()*100+'vw';s.style.fontSize=(10+Math.random()*18)+'px';const d=5+Math.random()*6;s.style.animationDuration=d+'s';snowC.appendChild(s);setTimeout(()=>s.remove(),d*1000);}
+setInterval(()=>{if(snowC.children.length<50)mkFlake();},350);
+const typedEl=document.getElementById('typed-el'),typedTxt=typedEl.textContent;typedEl.textContent='';let ti=0;
+function typeIt(){if(ti<typedTxt.length){typedEl.textContent+=typedTxt[ti++];setTimeout(typeIt,44);}}
+setTimeout(typeIt,2600);
+const menuBtn=document.getElementById('menu-btn'),navMenu=document.getElementById('nav-menu');
+menuBtn.addEventListener('click',()=>{menuBtn.classList.toggle('open');navMenu.classList.toggle('open');});
+document.addEventListener('click',e=>{if(!menuBtn.contains(e.target)&&!navMenu.contains(e.target)){menuBtn.classList.remove('open');navMenu.classList.remove('open');}});
+const themeBtn=document.getElementById('theme-btn'),themeIco=themeBtn.querySelector('i');
+if(localStorage.getItem('theme')==='dark'){document.body.classList.add('dark');themeIco.classList.replace('fa-moon','fa-sun');}
+themeBtn.addEventListener('click',()=>{const d=document.body.classList.toggle('dark');themeIco.classList.replace(d?'fa-moon':'fa-sun',d?'fa-sun':'fa-moon');localStorage.setItem('theme',d?'dark':'light');});
+function tick(){const n=new Date(),days=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];const h=String(n.getHours()).padStart(2,'0'),m=String(n.getMinutes()).padStart(2,'0'),s=String(n.getSeconds()).padStart(2,'0'),d=String(n.getDate()).padStart(2,'0'),mo=String(n.getMonth()+1).padStart(2,'0');document.getElementById('clock-txt').textContent=h+':'+m+':'+s+' '+days[n.getDay()]+', '+d+'/'+mo+'/'+n.getFullYear();}
+tick();setInterval(tick,1000);
+function getSess(){try{return JSON.parse(localStorage.getItem('qzit_sess')||'null');}catch{return null;}}
+function bioLogout(){localStorage.removeItem('qzit_sess');location.reload();}
+function updBioNav(){
+  const u=getSess();
+  document.getElementById('nav-li-login').style.display=u?'none':'';
+  document.getElementById('nav-li-profile').style.display=u?'':'none';
+  document.getElementById('nav-li-logout').style.display=u?'':'none';
+  document.getElementById('nav-li-admin').style.display=(u&&u.isAdmin)?'':'none';
+  const pw=document.getElementById('nav-pill-wrap');
+  if(u){pw.innerHTML='<div class="nav-pill">'+u.name+'<div class="np-id">ID: '+u.id+'</div><div class="np-role">'+(u.isAdmin?'Admin':'user')+'</div></div>';}
+  else pw.innerHTML='';
+  const al=document.getElementById('bar-auth');
+  if(al&&u){al.href='/pages/profile.html';al.innerHTML='<i class="fas fa-user-circle"></i> '+u.name;}
+}
+updBioNav();
+</script>
+</body>
+</html>

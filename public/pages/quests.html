@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Quests — Qzit Platform</title>
+<link rel="stylesheet" href="/css/nx.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="nx-body">
+
+<div class="nx-topbar">
+  <a class="nx-logo" href="/">Qzit<span>API</span></a>
+  <nav class="nx-nav">
+    <a class="nx-navlink" href="/">Bio</a>
+    <a class="nx-navlink" href="/pages/api.html">API Docs</a>
+    <a class="nx-navlink" href="/pages/bothosting.html">Bot Hosting</a>
+    <a class="nx-navlink active" href="/pages/quests.html">Auto Quests</a>
+    <span class="nx-navlink" data-loggedin style="display:none" onclick="location.href='/pages/profile.html'">Tài khoản</span>
+    <span class="nx-navlink" data-admin style="display:none;color:var(--pink)" onclick="location.href='/pages/admin.html'">⚡ Admin</span>
+  </nav>
+  <span class="nx-user-pill" id="nx-user-pill"></span>
+  <span class="nx-navlink" data-loggedout onclick="location.href='/pages/auth.html'">Đăng nhập</span>
+  <span class="nx-navlink" data-loggedin style="display:none" onclick="doLogout()">Thoát</span>
+</div>
+
+<div class="nx-wrap-lg">
+  <div class="nx-page-hd">
+    <h1>⚡ Auto-Quests — Discord</h1>
+    <p>Tự động hoàn thành Discord quests · Nhiều token cùng lúc · WATCH_VIDEO · PLAY_ON_DESKTOP · STREAM · PLAY_ACTIVITY</p>
+  </div>
+
+  <div class="nx-tabs" id="aq-tabs">
+    <button class="nx-tab active" onclick="aqTab('tokens')">💾 Tokens (<span id="aq-tok-cnt">0</span>)</button>
+    <button class="nx-tab" onclick="aqTab('run')">▶ Chạy</button>
+    <button class="nx-tab" onclick="aqTab('results')">📋 Kết quả (<span id="aq-res-cnt">0</span>)</button>
+  </div>
+
+  <!-- TOKENS -->
+  <div id="aq-t-tokens">
+    <div class="nx-card">
+      <div class="nx-card-hd">Discord Tokens <span id="aq-saved-cnt" class="badge bb">0</span></div>
+      <div id="aq-saved-list" class="tok-list" style="max-height:300px"></div>
+      <div class="nx-div"></div>
+      <div class="nx-field">
+        <label class="nx-label">Thêm Token (mỗi dòng 1 token)</label>
+        <textarea class="nx-textarea" id="aq-add-inp"
+          placeholder="MTEyMzQ1Njc4OTAxMjM0NTY3.GaBcDe.xxx&#10;MTEyMzQ1Njc4OTAxMjM0NTY4.GaBcDf.yyy&#10;..."
+          style="min-height:100px"></textarea>
+        <p style="font-size:11px;color:var(--muted);margin-top:4px">Paste nhiều token cùng lúc. Token trùng tự bỏ qua.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-blue" onclick="aqAddTokens()">+ Thêm tất cả</button>
+        <button class="btn btn-ghost" onclick="aqClearAll()">🗑 Xoá hết</button>
+        <button class="btn btn-green" onclick="aqTab('run')">▶ Sang trang chạy →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUN -->
+  <div id="aq-t-run" style="display:none">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="nx-card">
+        <div class="nx-card-hd">⚙ Cấu hình chạy</div>
+        <div class="nx-field">
+          <label class="nx-label">NX API Key</label>
+          <input class="nx-input" id="aq-apikey" placeholder="qziyt-XXXX" style="font-family:var(--mono);font-size:12px">
+          <p style="font-size:11px;color:var(--muted);margin-top:4px">Cần để gọi <code>/api/quests/run</code></p>
+        </div>
+        <div class="nx-field">
+          <label class="nx-label">Concurrent (chạy đồng thời)</label>
+          <select class="nx-select" id="aq-conc">
+            <option value="1">1 token</option>
+            <option value="2">2 token</option>
+            <option value="3">3 token</option>
+            <option value="5" selected>5 token (khuyến nghị)</option>
+            <option value="10">10 token</option>
+            <option value="0">Tất cả cùng lúc</option>
+          </select>
+        </div>
+        <div class="nx-field">
+          <label class="nx-label">Delay giữa batch (ms)</label>
+          <input type="number" class="nx-input" id="aq-delay" value="500" min="0" max="10000">
+        </div>
+        <div style="background:rgba(210,153,34,.07);border:1px solid rgba(210,153,34,.2);border-radius:7px;padding:9px 12px;font-size:11px;color:var(--warn)">
+          ⚠ Quest hỗ trợ: WATCH_VIDEO · PLAY_ON_DESKTOP · STREAM_ON_DESKTOP · PLAY_ACTIVITY · WATCH_VIDEO_ON_MOBILE
+        </div>
+      </div>
+
+      <div class="nx-card">
+        <div class="nx-card-hd">
+          Chọn token sẽ chạy
+          <span id="aq-sel-badge" class="badge bg">0 đã chọn</span>
+        </div>
+        <div class="nx-sel-row">
+          <button class="btn btn-ghost btn-sm" onclick="aqSelAll()">✓ Chọn tất cả</button>
+          <button class="btn btn-ghost btn-sm" onclick="aqDeselAll()">✗ Bỏ chọn</button>
+        </div>
+        <div id="aq-run-tok-list" class="tok-list" style="max-height:260px"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn btn-green btn-lg" id="aq-run-btn" onclick="aqRunAll()" style="flex:1;min-width:200px">
+        ⚡ Chạy Auto-Quests
+      </button>
+      <button class="btn btn-red" id="aq-stop-btn" onclick="aqStop()" style="display:none">■ Dừng</button>
+    </div>
+
+    <div class="nx-card" id="aq-live-card" style="display:none">
+      <div class="nx-card-hd" style="justify-content:space-between">
+        <span>⚡ Đang chạy</span>
+        <span id="aq-live-cnt" style="color:var(--blue);font-family:var(--mono);font-size:12px">0/0</span>
+      </div>
+      <div class="nx-prog" style="margin-bottom:12px">
+        <div class="nx-prog-fill" id="aq-prog" style="width:0%;background:linear-gradient(90deg,var(--blue),#818cf8)"></div>
+      </div>
+      <div id="aq-live-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="aq-t-results" style="display:none">
+    <div class="nx-stats">
+      <div class="nx-stat"><div class="nx-stat-v" id="aq-s-total">0</div><div class="nx-stat-l">Tổng</div></div>
+      <div class="nx-stat"><div class="nx-stat-v" style="color:var(--green)" id="aq-s-ok">0</div><div class="nx-stat-l">Thành công</div></div>
+      <div class="nx-stat"><div class="nx-stat-v" style="color:var(--red)" id="aq-s-err">0</div><div class="nx-stat-l">Thất bại</div></div>
+      <div class="nx-stat"><div class="nx-stat-v" style="color:var(--warn)" id="aq-s-quests">0</div><div class="nx-stat-l">Quest xong</div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="aqClearResults()">🗑 Xoá kết quả</button>
+      <button class="btn btn-ghost btn-sm" onclick="aqExport()">⬇ Export JSON</button>
+    </div>
+    <div id="aq-results-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px"></div>
+  </div>
+</div>
+
+<div class="nx-toasts" id="nx-toasts"></div>
+<script src="/js/core.js"></script>
+<script>
+const AQ_KEY = 'qzit_aq_tokens';
+const aqSel  = new Set();
+let aqResults = [], aqRunning = false, aqShouldStop = false;
+const liveMap = {};
+
+function aqLoad() { return LS.get(AQ_KEY) || []; }
+function aqSave(a) { LS.set(AQ_KEY, a); }
+
+function aqRender() {
+  const tokens = aqLoad();
+  document.getElementById('aq-tok-cnt').textContent    = tokens.length;
+  document.getElementById('aq-saved-cnt').textContent  = tokens.length;
+  document.getElementById('aq-sel-badge').textContent  = aqSel.size + ' đã chọn';
+
+  const sl = document.getElementById('aq-saved-list');
+  sl.innerHTML = tokens.length ? tokens.map((t,i) => `
+    <div class="tok-item">
+      <div class="ti-n">#${i+1}</div>
+      <div class="ti-mask">${maskTok(t)}</div>
+      <button class="ti-del" onclick="aqDel(event,${i})">✕</button>
+    </div>`).join('')
+  : '<div style="color:var(--muted);font-size:12px;padding:8px 0">Chưa có token</div>';
+
+  const rl = document.getElementById('aq-run-tok-list');
+  if (rl) rl.innerHTML = tokens.length ? tokens.map((t,i) => `
+    <div class="tok-item ${aqSel.has(i)?'sel':''}" onclick="aqToggle(${i})">
+      <div class="ti-chk">${aqSel.has(i)?'✓':''}</div>
+      <div class="ti-n">#${i+1}</div>
+      <div class="ti-mask">${maskTok(t)}</div>
+    </div>`).join('')
+  : '<div style="color:var(--muted);font-size:12px;padding:8px 0">Chưa có token. Sang tab Tokens thêm vào.</div>';
+}
+
+function aqAddTokens() {
+  const raw = document.getElementById('aq-add-inp').value.trim();
+  if (!raw) { toast('Nhập token trước','warn'); return; }
+  const lines = raw.split('\n').map(l=>l.trim()).filter(l=>l.length>20);
+  const tokens = aqLoad(); let added = 0;
+  lines.forEach(t => { if (!tokens.includes(t)) { tokens.push(t); added++; } });
+  aqSave(tokens);
+  document.getElementById('aq-add-inp').value = '';
+  aqRender(); toast(`Thêm ${added} token (bỏ qua ${lines.length-added} trùng)`,'ok');
+}
+
+function aqDel(e, idx) {
+  e.stopPropagation();
+  const t = aqLoad(); t.splice(idx,1); aqSave(t);
+  const newSel = new Set();
+  aqSel.forEach(i => { if(i<idx) newSel.add(i); else if(i>idx) newSel.add(i-1); });
+  aqSel.clear(); newSel.forEach(i=>aqSel.add(i));
+  aqRender(); toast('Đã xoá','inf');
+}
+
+function aqClearAll() {
+  if (!confirm('Xoá toàn bộ token Discord?')) return;
+  aqSave([]); aqSel.clear(); aqRender(); toast('Đã xoá hết','inf');
+}
+
+function aqToggle(idx) { aqSel.has(idx)?aqSel.delete(idx):aqSel.add(idx); aqRender(); }
+function aqSelAll()    { aqLoad().forEach((_,i)=>aqSel.add(i)); aqRender(); }
+function aqDeselAll()  { aqSel.clear(); aqRender(); }
+
+function aqTab(tab) {
+  ['tokens','run','results'].forEach((t,i) => {
+    document.getElementById(`aq-t-${t}`).style.display = t===tab?'':'none';
+    document.querySelectorAll('#aq-tabs .nx-tab')[i]?.classList.toggle('active', t===tab);
+  });
+  if(tab==='run')     aqRender();
+  if(tab==='results') aqRenderResults();
+}
+
+function aqRenderResults() {
+  const total  = aqResults.length;
+  const ok     = aqResults.filter(r=>r.status).length;
+  const quests = aqResults.reduce((s,r)=>s+(r.completed||0),0);
+  document.getElementById('aq-res-cnt').textContent  = total;
+  document.getElementById('aq-s-total').textContent  = total;
+  document.getElementById('aq-s-ok').textContent     = ok;
+  document.getElementById('aq-s-err').textContent    = total-ok;
+  document.getElementById('aq-s-quests').textContent = quests;
+  document.getElementById('aq-results-list').innerHTML = aqResults.map(r => `
+    <div class="qr" style="border-color:${r.status?'rgba(63,185,80,.3)':'rgba(248,81,73,.3)'}">
+      <div class="qr-hd">
+        <span class="badge ${r.status?'bg':'br'}">${r.status?'✓ OK':'✗ Lỗi'}</span>
+        <div class="qr-mask">${maskTok(r.token)}${r.username?' · '+r.username:''}</div>
+        ${r.completed?`<span class="badge bb">${r.completed} quest</span>`:''}
+        <span style="font-size:10px;color:var(--muted)">${r.tookMs?(r.tookMs/1000).toFixed(1)+'s':''}</span>
+      </div>
+      ${r.quests?.length?`<div class="qr-log">${r.quests.map(q=>`<span style="color:var(--green)">✓ ${q}</span>`).join('<br>')}</div>`:''}
+      ${r.error?`<div style="font-size:11px;color:var(--red);font-family:var(--mono);margin-top:5px">${r.error}</div>`:''}
+    </div>`).join('');
+}
+
+function aqClearResults() { aqResults=[]; aqRenderResults(); toast('Đã xoá kết quả','inf'); }
+function aqExport() {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(aqResults,null,2)],{type:'application/json'}));
+  a.download=`aq-results-${Date.now()}.json`; a.click();
+}
+
+async function aqRunAll() {
+  const tokens   = aqLoad();
+  const selToks  = aqSel.size>0 ? [...aqSel].sort((a,b)=>a-b).map(i=>tokens[i]).filter(Boolean) : tokens;
+  if (!selToks.length) { toast('Chọn ít nhất 1 token','warn'); return; }
+  const apiKey   = document.getElementById('aq-apikey').value.trim();
+  if (!apiKey)   { toast('Nhập NX API Key trước','warn'); return; }
+  const conc     = parseInt(document.getElementById('aq-conc').value)||5;
+  const delay    = parseInt(document.getElementById('aq-delay').value)||0;
+
+  aqRunning=true; aqShouldStop=false; aqResults=[];
+  document.getElementById('aq-run-btn').style.display  = 'none';
+  document.getElementById('aq-stop-btn').style.display = '';
+  document.getElementById('aq-live-card').style.display = '';
+
+  const total   = selToks.length;
+  const fill    = document.getElementById('aq-prog');
+  const liveCnt = document.getElementById('aq-live-cnt');
+  const liveList= document.getElementById('aq-live-list');
+
+  selToks.forEach((t,i) => { liveMap[i]={token:t,status:'pending',completed:0,log:'',username:'',error:null}; });
+
+  function renderLive() {
+    fill.style.width = (aqResults.length/total*100)+'%';
+    liveCnt.textContent = `${aqResults.length}/${total}`;
+    liveList.innerHTML = Object.values(liveMap).map(lt => `
+      <div class="qr" style="border-color:${lt.status==='ok'?'rgba(63,185,80,.3)':lt.status==='error'?'rgba(248,81,73,.3)':lt.status==='running'?'rgba(88,166,255,.4)':'var(--bdr)'}">
+        <div class="qr-hd">
+          <span class="badge b${lt.status==='ok'?'g':lt.status==='error'?'r':lt.status==='running'?'b':''}">${lt.status==='ok'?'✓':lt.status==='error'?'✗':lt.status==='running'?'▶':'⏳'}</span>
+          <div class="qr-mask">${maskTok(lt.token)}${lt.username?' · '+lt.username:''}</div>
+          ${lt.completed?`<span class="badge bb">${lt.completed}</span>`:''}
+        </div>
+        ${lt.log?`<div class="qr-log">${lt.log}</div>`:''}
+        <div style="height:2px;background:var(--surf2);border-radius:1px;margin-top:6px;overflow:hidden">
+          <div style="height:100%;background:${lt.status==='ok'?'var(--green)':'var(--blue)'};width:${lt.status==='ok'?100:lt.status==='running'?50:0}%;transition:width .3s"></div>
+        </div>
+      </div>`).join('');
+  }
+
+  async function runOne(token, idx) {
+    if (aqShouldStop) return;
+    liveMap[idx].status='running'; liveMap[idx].log='<span style="color:var(--blue)">Đang chạy...</span>'; renderLive();
+    const t0=Date.now();
+    try {
+      const res = await fetch('/api/quests/run', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({discord_token:token, key:apiKey}),
+      });
+      const d = await res.json();
+      liveMap[idx].status    = d.status?'ok':'error';
+      liveMap[idx].completed = d.completed||0;
+      liveMap[idx].username  = d.username||'';
+      liveMap[idx].log = d.quests?.length
+        ? d.quests.map(q=>`<span style="color:var(--green)">✓ ${q}</span>`).join('<br>')
+        : (d.error||d.message||'');
+      aqResults.push({token,status:d.status,completed:d.completed,quests:d.quests,username:d.username,error:d.error,tookMs:Date.now()-t0});
+    } catch(e) {
+      liveMap[idx].status='error'; liveMap[idx].log=`<span style="color:var(--red)">${e.message}</span>`;
+      aqResults.push({token,status:false,error:e.message,tookMs:Date.now()-t0});
+    }
+    renderLive();
+  }
+
+  const c = conc===0?total:Math.max(1,conc);
+  for (let i=0; i<selToks.length && !aqShouldStop; i+=c) {
+    const chunk = selToks.slice(i, i+c);
+    await Promise.all(chunk.map((t,ci) =>
+      new Promise(r=>setTimeout(r,ci*delay)).then(()=>runOne(t,i+ci))
+    ));
+  }
+
+  aqRunning=false;
+  document.getElementById('aq-run-btn').style.display  = '';
+  document.getElementById('aq-stop-btn').style.display = 'none';
+  const okN = aqResults.filter(r=>r.status).length;
+  toast(`Xong! ${okN}/${total} thành công · ${aqResults.reduce((s,r)=>s+(r.completed||0),0)} quest`,'ok');
+  aqTab('results');
+}
+
+function aqStop() { aqShouldStop=true; toast('Sẽ dừng sau batch hiện tại...','warn'); }
+
+updateNav(); aqRender();
+</script>
+</body>
+</html>

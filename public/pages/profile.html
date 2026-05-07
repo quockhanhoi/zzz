@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tài khoản — Qzit Platform</title>
+<link rel="stylesheet" href="/css/nx.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="nx-body">
+
+<div class="nx-topbar">
+  <a class="nx-logo" href="/">Qzit<span>API</span></a>
+  <nav class="nx-nav">
+    <a class="nx-navlink" href="/">Bio</a>
+    <a class="nx-navlink" href="/pages/api.html">API Docs</a>
+    <a class="nx-navlink" href="/pages/bothosting.html">Bot Hosting</a>
+    <a class="nx-navlink" href="/pages/quests.html">Auto Quests</a>
+    <span class="nx-navlink active">Tài khoản</span>
+    <span class="nx-navlink" data-admin style="display:none;color:var(--pink)" onclick="location.href='/pages/admin.html'">⚡ Admin</span>
+  </nav>
+  <span class="nx-user-pill" id="nx-user-pill"></span>
+  <span class="nx-navlink" onclick="doLogout()">Đăng xuất</span>
+</div>
+
+<div class="nx-wrap">
+  <div class="nx-page-hd">
+    <h1>👤 Tài khoản của tôi</h1>
+    <p id="pf-sub">Qzit Platform</p>
+  </div>
+
+  <!-- User card -->
+  <div class="nx-card" style="display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap">
+    <div class="nx-av" id="pf-av" style="width:50px;height:50px;font-size:20px;border-radius:12px;flex-shrink:0">?</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:18px;font-weight:700;color:var(--txt)" id="pf-name">—</div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px" id="pf-id">NX ID: —</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px" id="pf-joined">Tham gia: —</div>
+    </div>
+    <span class="badge" id="pf-role-badge"></span>
+  </div>
+
+  <div class="nx-tabs" id="pf-tabs">
+    <button class="nx-tab active" onclick="pfTab('key')">🔑 API Key</button>
+    <button class="nx-tab" onclick="pfTab('activate')">+ Kích hoạt Key</button>
+    <button class="nx-tab" onclick="pfTab('guide')">📖 Hướng dẫn</button>
+  </div>
+
+  <!-- KEY TAB -->
+  <div id="pf-t-key">
+    <div class="nx-card">
+      <div class="nx-card-hd">API Key hiện tại</div>
+      <div id="pf-key-display">
+        <div style="color:var(--muted);font-size:13px">Đang tải...</div>
+      </div>
+    </div>
+    <div class="nx-card" style="border-color:rgba(88,166,255,.2)">
+      <div class="nx-card-hd" style="color:var(--blue)">ℹ Cách dùng API Key</div>
+      <div class="nx-code"><button class="nx-code-copy" onclick="cpCode(this)">Copy</button>
+<pre># Dùng key trong mọi request
+GET  /api/note/uuid?key=qziyt-XXXX
+POST /api/voice/tts  body: {"key":"qziyt-XXXX","text":"..."}
+Header: X-Api-Key: qziyt-XXXX</pre></div>
+    </div>
+  </div>
+
+  <!-- ACTIVATE TAB -->
+  <div id="pf-t-activate" style="display:none">
+    <div class="nx-card">
+      <div class="nx-card-hd">Kích hoạt Master Key</div>
+      <div class="nx-alert nx-alert-err" id="act-err"></div>
+      <div class="nx-alert nx-alert-ok"  id="act-ok"></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">
+        Nhập <strong style="color:var(--green)">Master Key</strong> (dạng <code class="mono-txt">API_KEY-Qziyt-XXXXX-XXXXX-XXXXX</code>) nhận từ Admin.
+        Sau khi kích hoạt bạn sẽ nhận được <strong style="color:var(--green)">API Key nhỏ</strong> (dạng <code class="mono-txt">qziyt-XXXX</code>) để dùng API.
+      </p>
+      <div class="nx-field">
+        <label class="nx-label">Master Key</label>
+        <input class="nx-input" id="act-key" placeholder="API_KEY-Qziyt-XXXXX-XXXXX-XXXXX"
+          style="font-family:var(--mono);font-size:12px">
+      </div>
+      <button class="btn btn-green" id="act-btn" onclick="doActivate()">✓ Kích hoạt</button>
+    </div>
+    <div class="nx-card" style="border-color:rgba(63,185,80,.2)">
+      <div class="nx-card-hd">💡 Lưu ý</div>
+      <ul style="font-size:12px;color:var(--muted);line-height:2;list-style:none;padding:0">
+        <li>• Mỗi Master Key chỉ dùng được 1 lần bởi 1 người</li>
+        <li>• API Key nhỏ có thể có thời hạn — kiểm tra thường xuyên</li>
+        <li>• Key hết hạn → kích hoạt Master Key mới</li>
+        <li>• Liên hệ Admin (ID: 260729) để lấy Master Key</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- GUIDE TAB -->
+  <div id="pf-t-guide" style="display:none">
+    <div class="nx-card">
+      <div class="nx-card-hd">📖 Hướng dẫn sử dụng</div>
+      <div style="font-size:13px;color:var(--txt);font-weight:700;margin-bottom:6px">1. Lấy API Key</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Liên hệ Admin → Nhận Master Key → Kích hoạt ở tab trên → Nhận API Key nhỏ</p>
+
+      <div style="font-size:13px;color:var(--txt);font-weight:700;margin-bottom:6px">2. Dùng Note API</div>
+      <div class="nx-code"><button class="nx-code-copy" onclick="cpCode(this)">Copy</button>
+<pre>const KEY = 'qziyt-XXXX';
+
+// Tạo note
+const r = await fetch('/api/note?key='+KEY, {
+  method:'POST', headers:{'Content-Type':'application/json'},
+  body: JSON.stringify({content:'Hello world!'})
+}).then(r=>r.json());
+console.log(r.uuid); // lưu uuid này
+
+// Đọc note
+const note = await fetch(`/api/note/${r.uuid}?key=${KEY}`).then(r=>r.json());
+console.log(note.content); // "Hello world!"</pre></div>
+
+      <div style="font-size:13px;color:var(--txt);font-weight:700;margin:14px 0 6px">3. Voice TTS</div>
+      <div class="nx-code"><button class="nx-code-copy" onclick="cpCode(this)">Copy</button>
+<pre>const res = await fetch('/api/voice/tts', {
+  method:'POST', headers:{'Content-Type':'application/json'},
+  body: JSON.stringify({text:'Xin chào!', lang:'vi', key:'qziyt-XXXX'})
+});
+new Audio(URL.createObjectURL(await res.blob())).play();</pre></div>
+
+      <div style="font-size:13px;color:var(--txt);font-weight:700;margin:14px 0 6px">4. Auto Quests & Bot Hosting</div>
+      <p style="font-size:12px;color:var(--muted)">
+        Vào trang <a href="/pages/quests.html" style="color:var(--blue)">Auto Quests</a> và
+        <a href="/pages/bothosting.html" style="color:var(--blue)">Bot Hosting</a> để dùng trực tiếp — không cần code.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="nx-toasts" id="nx-toasts"></div>
+<script src="/js/core.js"></script>
+<script>
+if (!isLoggedIn()) window.location.href = '/pages/auth.html?next=/pages/profile.html';
+
+function pfTab(tab) {
+  ['key','activate','guide'].forEach((t,i) => {
+    document.getElementById(`pf-t-${t}`).style.display = t===tab?'':'none';
+    document.querySelectorAll('#pf-tabs .nx-tab')[i]?.classList.toggle('active', t===tab);
+  });
+}
+
+async function loadProfile() {
+  const u = Session.get();
+  if (!u) return;
+
+  // Render header từ session trước
+  document.getElementById('pf-av').textContent = u.name[0].toUpperCase();
+  if (u.isAdmin) document.getElementById('pf-av').classList.add('adm');
+  document.getElementById('pf-name').textContent   = u.name;
+  document.getElementById('pf-id').textContent     = 'NX ID: ' + u.id;
+  document.getElementById('pf-sub').textContent    = 'NX ID: ' + u.id;
+  document.getElementById('pf-joined').textContent = 'Tham gia: ' + fmtDate(u.createdAt);
+  const rb = document.getElementById('pf-role-badge');
+  rb.textContent = u.isAdmin ? '👑 Admin' : 'user';
+  rb.className   = 'badge ' + (u.isAdmin?'bp':'bb');
+
+  // Fetch latest từ server
+  try {
+    const d = await fetch('/api/auth/me', {
+      headers: { 'x-nx-id': u.id, 'x-nx-pw': u.rawpw||'' }
+    }).then(r=>r.json());
+    if (!d.status) return;
+
+    const user = d.user;
+    renderKeyDisplay(user);
+  } catch(e) { toast('Lỗi tải profile','err'); }
+}
+
+function renderKeyDisplay(user) {
+  const el = document.getElementById('pf-key-display');
+  if (!user.apiKey) {
+    el.innerHTML = `
+      <div style="color:var(--muted);font-size:13px;margin-bottom:10px">
+        Chưa có API Key. Kích hoạt Master Key để nhận API Key.
+      </div>
+      <button class="btn btn-green btn-sm" onclick="pfTab('activate')">+ Kích hoạt ngay →</button>`;
+    return;
+  }
+  const expired = user.keyExpires && new Date(user.keyExpires) < new Date();
+  el.innerHTML = `
+    <div class="nx-kcard" style="border-color:${expired?'rgba(248,81,73,.3)':'rgba(63,185,80,.3)'}">
+      <div style="flex:1">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">API Key của bạn</div>
+        <div class="nx-kval" style="font-size:14px">${user.apiKey}</div>
+        <div class="nx-kmeta">
+          Hạn: ${user.keyExpires ? fmtDate(user.keyExpires) : 'Vĩnh viễn'} &nbsp;·&nbsp;
+          Trạng thái: <span style="color:${expired?'var(--red)':'var(--green)'}">${expired?'Hết hạn':'Hoạt động'}</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+        <span class="badge ${expired?'br':'bg'}">${expired?'Hết hạn':'Active'}</span>
+        <button class="btn btn-ghost btn-sm" onclick="copyTxt('${user.apiKey}')">Copy</button>
+        ${expired?`<button class="btn btn-green btn-sm" onclick="pfTab('activate')">Gia hạn</button>`:''}
+      </div>
+    </div>`;
+}
+
+async function doActivate() {
+  const masterKey = document.getElementById('act-key').value.trim();
+  const err = document.getElementById('act-err');
+  const ok  = document.getElementById('act-ok');
+  const btn = document.getElementById('act-btn');
+  hideAlert(err); hideAlert(ok);
+  if (!masterKey) { showAlert(err,'Nhập Master Key trước'); return; }
+
+  btn.disabled=true; btn.textContent='⏳ Đang kích hoạt...';
+  try {
+    const u = Session.get();
+    const d = await fetch('/api/key/activate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-nx-id':u.id,'x-nx-pw':u.rawpw||''},
+      body: JSON.stringify({masterKey})
+    }).then(r=>r.json());
+
+    if (!d.status) { showAlert(err, d.message||'Lỗi kích hoạt'); return; }
+    showAlert(ok, `✅ Kích hoạt thành công! API Key của bạn: ${d.apiKey}`);
+    document.getElementById('act-key').value='';
+
+    // Cập nhật session local
+    const sess = Session.get();
+    sess.apiKey = d.apiKey; sess.keyExpires = d.expiresAt;
+    Session.set(sess);
+
+    // Re-render
+    renderKeyDisplay({apiKey:d.apiKey, keyExpires:d.expiresAt});
+    setTimeout(()=>pfTab('key'),1500);
+  } catch(e) { showAlert(err,'Lỗi kết nối: '+e.message); }
+  btn.disabled=false; btn.textContent='✓ Kích hoạt';
+}
+
+updateNav(); loadProfile();
+</script>
+</body>
+</html>
